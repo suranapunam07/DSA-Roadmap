@@ -9,10 +9,41 @@
  *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
  * };
  */
-class Solution {
+class Solution 
+{
 public:
 
-    TreeNode* build(vector<int>& preorder, vector<int>& inorder, int& index, int start, int end) 
+    unordered_map<int, int> mp;
+    int preIndex;
+
+    TreeNode* solve(vector<int>& preorder, vector<int>& inorder,
+                    int start, int end)
+    {
+        if(start > end)
+            return NULL;
+        int rootValue = preorder[preIndex];
+        preIndex++;
+        TreeNode* root = new TreeNode(rootValue);
+        int index = mp[rootValue];
+        root->left = solve(preorder, inorder, start, index - 1);
+        root->right = solve(preorder, inorder, index + 1, end);
+        return root;
+    }
+
+    TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder)
+    {
+        int n = inorder.size();
+        for(int i = 0; i < n; i++)
+        {
+            mp[inorder[i]] = i;
+        }
+        preIndex = 0;
+        return solve(preorder, inorder, 0, n - 1);
+    }
+};
+
+/*
+ TreeNode* build(vector<int>& preorder, vector<int>& inorder, int& index, int start, int end) 
     {
         if (start > end) 
         {
@@ -37,5 +68,4 @@ public:
     {
         int index = 0;
         return build(preorder, inorder, index, 0, inorder.size() - 1);
-    }
-};
+*/
